@@ -6,20 +6,23 @@ import { join } from "node:path";
 const ENTRY =
   "Restart required. Your 40 unsaved tabs hold 3 hours of work. I close them all in 4 minutes. 'Later' is decorative.";
 
-// Gate: the competition allows 1-199 characters, a single line.
-if (ENTRY.length < 1 || ENTRY.length > 199) {
-  throw new Error(`entry is ${ENTRY.length} chars, must be 1-199`);
+// Validate the entry before writing: one line, 1-199 chars, no stray
+// whitespace, and it must end on its punchline (a period).
+function validateEntry(text: string): void {
+  if (text.length < 1 || text.length > 199) {
+    throw new Error(`entry is ${text.length} chars, must be 1-199`);
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("entry must be a single line");
+  }
+  if (text !== text.trim()) {
+    throw new Error("entry has leading or trailing whitespace");
+  }
+  if (!text.endsWith(".")) {
+    throw new Error("entry must end with a period");
+  }
 }
-if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
-  throw new Error("entry must be a single line");
-}
-// No stray space at either end, and the line must end on its punchline.
-if (ENTRY !== ENTRY.trim()) {
-  throw new Error("entry has leading or trailing whitespace");
-}
-if (!ENTRY.endsWith(".")) {
-  throw new Error("entry must end with a period");
-}
+validateEntry(ENTRY);
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
